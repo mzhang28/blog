@@ -1,0 +1,52 @@
+---
+import Icon from "@components/Icon.astro";
+import {
+  formatDate,
+  groupByYear,
+  readingTime,
+  visibleTags,
+  type Post,
+} from "@lib/posts";
+
+interface Props {
+  posts: Post[];
+  /** Split the list under right-aligned year headings. */
+  byYear?: boolean;
+}
+
+const { posts, byYear = false } = Astro.props;
+const groups: [number | undefined, Post[]][] = byYear
+  ? groupByYear(posts)
+  : [[undefined, posts]];
+---
+
+{
+  groups.map(([year, entries]) => (
+    <section>
+      {year !== undefined && <h2 class="year-heading">{year}</h2>}
+      <ul class="post-list">
+        {entries.map((post) => (
+          <li>
+            <h3>
+              <a href={`/posts/${post.id}`}>{post.data.title}</a>
+              {post.data.draft && <span class="draft-badge">draft</span>}
+            </h3>
+            {post.data.description && <p>{post.data.description}</p>}
+            <p class="post-meta">
+              {readingTime(post.body)} &middot; {formatDate(post.data.date)}
+            </p>
+            {visibleTags(post).length > 0 && (
+              <p class="post-tags">
+                {visibleTags(post).map((tag) => (
+                  <a href={`/tags/${tag}`}>
+                    <Icon name="tag" size={12} /> {tag}
+                  </a>
+                ))}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))
+}

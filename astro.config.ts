@@ -5,12 +5,32 @@ import pagefind from "astro-pagefind";
 import tailwindcss from "@tailwindcss/vite";
 import { satteri } from "@astrojs/markdown-satteri";
 
-import { katexPlugin } from "./src/lib/katex";
+import { katexPlugin } from "./src/lib/markdown/katex";
+import { emojiPlugin } from "./src/lib/markdown/emoji";
+import { admonitionsPlugin } from "./src/lib/markdown/admonitions";
 
 // https:/astro.build/config
 export default defineConfig({
-  site: "https://astro-micro.vercel.app",
-  integrations: [sitemap(), mdx(), pagefind({ indexConfig: {} })],
+  site: "https://mzhang.io",
+  integrations: [
+    sitemap(),
+    mdx(),
+    pagefind({
+      indexConfig: {
+        // Keep search excerpts to the post text: no page chrome, and no
+        // MathML copy of KaTeX output (the visible HTML copy is indexed).
+        excludeSelectors: [
+          ".katex-mathml",
+          ".post-meta",
+          ".post-tags",
+          ".toc-inline",
+          ".toc-sidebar",
+          ".post-nav",
+          "#giscus_thread",
+        ],
+      },
+    }),
+  ],
   server: {
     allowedHosts: ["ephemeral"],
   },
@@ -19,11 +39,15 @@ export default defineConfig({
   },
   markdown: {
     shikiConfig: {
-      theme: "css-variables",
+      // Both themes are emitted as CSS variables; global.css picks one per
+      // `data-theme` so code blocks follow the site's light/dark toggle.
+      themes: { light: "github-light", dark: "github-dark-dimmed" },
+      defaultColor: false,
     },
     processor: satteri({
       features: { math: true },
-      mdastPlugins: [katexPlugin],
+      mdastPlugins: [katexPlugin, emojiPlugin],
+      hastPlugins: [admonitionsPlugin],
     }),
   },
 });

@@ -1,0 +1,29 @@
+---
+/*
+  Inline SVG from Bootstrap Icons (https://icons.getbootstrap.com, MIT).
+  The file is read at build time, so only icons a page uses end up in it.
+*/
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+
+interface Props {
+  /** Bootstrap Icons name, e.g. "github" or "sun". */
+  name: string;
+  size?: number;
+  class?: string;
+  label?: string;
+}
+
+const { name, size = 16, class: className, label } = Astro.props;
+
+const require = createRequire(import.meta.url);
+const source = readFileSync(require.resolve(`bootstrap-icons/icons/${name}.svg`), "utf8");
+
+const classes = ["icon", className].filter(Boolean).join(" ");
+const aria = label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`;
+const svg = source
+  .replace(/ (width|height|class)="[^"]*"/g, "")
+  .replace("<svg", `<svg width="${size}" height="${size}" class="${classes}" ${aria}`);
+---
+
+<Fragment set:html={svg} />

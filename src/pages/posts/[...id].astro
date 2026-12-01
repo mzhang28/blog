@@ -1,104 +1,109 @@
 ---
-import { type CollectionEntry, getCollection, render } from "astro:content";
+import { getCollection, render } from "astro:content";
+import { Image } from "astro:assets";
 import Layout from "@layouts/Layout.astro";
-import Container from "@components/Container.astro";
-import FormattedDate from "@components/FormattedDate.astro";
-import { readingTime } from "@lib/utils";
-import BackToPrevious from "@components/BackToPrevious.astro";
-import PostNavigation from "@components/PostNavigation.astro";
+import Icon from "@components/Icon.astro";
 import TableOfContents from "@components/TableOfContents.astro";
 import Giscus from "@components/Giscus.astro";
+import {
+  formatDate,
+  getPosts,
+  readingTime,
+  visibleTags,
+  type Post,
+} from "@lib/posts";
 
 export async function getStaticPaths() {
-  const posts = (await getCollection("posts"))
-    // We still want to build the draft pages
-    // .filter((post) => !post.data.draft)
-    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-  return posts.map((post) => ({
-    params: { id: post.id },
-    props: post,
-  }));
-}
-type Props = CollectionEntry<"posts">;
-
-const posts = (await getCollection("posts"))
-  .filter((post) => !post.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-
-function getNextPost() {
-  let postIndex: number;
-  for (const post of posts) {
-    if (post.id === Astro.params.id) {
-      postIndex = posts.indexOf(post);
-      return posts[postIndex + 1];
-    }
-  }
+  // Drafts still get a page; they are only left out of listings.
+  const posts = await getCollection("posts");
+  return posts.map((post) => ({ params: { id: post.id }, props: post }));
 }
 
-function getPrevPost() {
-  let postIndex: number;
-  for (const post of posts) {
-    if (post.id === Astro.params.id) {
-      postIndex = posts.indexOf(post);
-      return posts[postIndex - 1];
-    }
-  }
-}
-
-const nextPost = getNextPost();
-const prevPost = getPrevPost();
+type Props = Post;
 
 const post = Astro.props;
 const { Content, headings } = await render(post);
 
-const pagefindIgnore =
-  post.data.draft === true ? { "data-pagefind-ignore": true } : {};
+// Previous/next links walk the published posts in date order.
+const published = await getPosts();
+const index = published.findIndex((p) => p.id === post.id);
+const newer = index > 0 ? published[index - 1] : undefined;
+const older = index >= 0 ? published[index + 1] : undefined;
+
+const hasToc =
+  headings.filter((h) => h.depth === 2 && h.slug !== "footnote-label").length >= 2;
+const pagefindIgnore = post.data.draft ? { "data-pagefind-ignore": true } : {};
 ---
 
 <Layout title={post.data.title} description={post.data.description ?? ""}>
-  <Container extraProps={pagefindIgnore}>
-    <div class="animate">
-      <BackToPrevious href="/posts">Back to blog</BackToPrevious>
-    </div>
-    <div class="my-10 space-y-1">
-      <div class="animate flex items-center gap-1.5">
-        <div class="font-base text-sm">
-          <FormattedDate date={post.data.date} />
-        </div>
-        &bull;
+  <div class:list={["post-layout", { "has-toc": hasToc }]} {...pagefindIgnore}>
+    <div class="min-w-0">
+      <header class="post-header">
+        <h1 class="post-title">
+          {post.data.title}
+          {post.data.draft && <span class="badge">draft</span>}
+        </h1>
+        <p class="post-meta">
+          {formatDate(post.data.date)} &middot; {readingTime(post.body)}
+        </p>
         {
-          post.body && (
-            <div class="font-base text-sm">{readingTime(post.body)}</div>
+          visibleTags(post).length > 0 && (
+            <p class="post-tags">
+              {visibleTags(post).map((tag) => (
+                <a href={`/tags/${tag}`}>
+                  <Icon name="tag" size={12} /> {tag}
+                </a>
+              ))}
+            </p>
           )
         }
-      </div>
-      <h1 class="animate text-3xl font-semibold text-black dark:text-white">
-        {post.data.title}
-      </h1>
+      </header>
+
       {
-        post.data.tags && post.data.tags?.length > 0 ? (
-          <div class="animate flex gap-2 pt-1">
-            {post.data.tags.map((tag) => (
-              <a
-                href={`/tags/${tag}`}
-                class="rounded-sm border border-black/15 px-2 py-1 text-sm transition-colors duration-300 ease-in-out hover:bg-black/5 hover:text-black focus-visible:bg-black/5 focus-visible:text-black dark:border-white/20 dark:hover:bg-white/5 dark:hover:text-white dark:focus-visible:bg-white/5 dark:focus-visible:text-white"
-              >
-                {tag}
-              </a>
-            ))}
-          </div>
-        ) : null
+        post.data.heroImage && (
+          <Image
+            class="post-hero"
+            src={post.data.heroImage}
+            alt={post.data.heroAlt ?? ""}
+            widths={[700, 1400]}
+            sizes="(min-width: 992px) 700px, 100vw"
+            loading="eager"
+          />
+        )
       }
+
+      {hasToc && <TableOfContents headings={headings} variant="inline" />}
+
+      <article class="post-content">
+        <Content />
+      </article>
+
+      <nav class="post-nav" aria-label="More posts">
+        <div>
+          {
+            older && (
+              <a href={`/posts/${older.id}`}>
+                <span class="label">&larr;</span>
+                {older.data.title}
+              </a>
+            )
+          }
+        </div>
+        <div class="next">
+          {
+            newer && (
+              <a href={`/posts/${newer.id}`}>
+                <span class="label">&rarr;</span>
+                {newer.data.title}
+              </a>
+            )
+          }
+        </div>
+      </nav>
+
+      <Giscus />
     </div>
-    {headings.length > 0 && <TableOfContents headings={headings} />}
-    <article class="animate">
-      <Content />
-      <div class="mt-24">
-        <PostNavigation prevPost={prevPost} nextPost={nextPost} />
-      </div>
-      <div class="mt-24">
-        <Giscus />
-      </div>
-    </article>
-  </Container>
+
+    {hasToc && <TableOfContents headings={headings} variant="sidebar" />}
+  </div>
 </Layout>

@@ -1,10 +1,38 @@
 ---
-import { getCollection } from "astro:content";
+import Icon from "@components/Icon.astro";
+import { visibleTags, type Post } from "@lib/posts";
 
-const allPosts = await getCollection("posts");
-const allTags = allPosts.map((tag) => tag.data.tags).flat();
+interface Props {
+  posts: Post[];
+  /** Show only the most-used tags, followed by a link to /tags. */
+  limit?: number;
+}
 
-console.log(allTags);
+const { posts, limit } = Astro.props;
+
+const counts = new Map<string, number>();
+for (const tag of posts.flatMap(visibleTags)) {
+  counts.set(tag, (counts.get(tag) ?? 0) + 1);
+}
+const sorted = [...counts].sort(([a, x], [b, y]) => y - x || a.localeCompare(b));
+const shown = limit ? sorted.slice(0, limit) : sorted;
 ---
 
-<span> </span>
+<ul class="tag-list">
+  {
+    shown.map(([tag, count]) => (
+      <li>
+        <a href={`/tags/${tag}`}>
+          <Icon name="tag" size={12} /> {tag} <span class="count">({count})</span>
+        </a>
+      </li>
+    ))
+  }
+  {
+    limit && sorted.length > limit && (
+      <li>
+        <a href="/tags">all tags &rarr;</a>
+      </li>
+    )
+  }
+</ul>

@@ -1,0 +1,18 @@
+---
+/*
+  One language's version of an example inside <LanguageSwitcher>.
+
+    <Language name="OCaml">…markdown…</Language>
+*/
+interface Props {
+  /** Shown on the tab; also the key that keeps switchers on a page in sync. */
+  name: string;
+}
+
+const { name } = Astro.props;
+---
+
+<section class="language-panel" data-language={name}>
+  <p class="language-label">{name}</p>
+  <slot />
+</section>

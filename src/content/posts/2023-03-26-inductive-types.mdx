@@ -10,10 +10,14 @@ toc: true
 language_switcher_languages: ["ocaml", "python"]
 ---
 
+import LanguageSwitcher from "../../components/LanguageSwitcher.astro";
+import Language from "../../components/Language.astro";
+
 There's a feature common to many functional languages, the ability to have
 algebraic data types. It might look something like this:
 
-{{< language-switcher >}}
+<LanguageSwitcher>
+<Language name="OCaml">
 
 ```ocaml
 type bool =
@@ -29,14 +33,16 @@ that has two _constructors_, or ways to create this type. The constructors are
 2. Any time I use the value `False`, it's understood to have type `bool`.
 3. In addition, there are _no_ other ways to create values of `bool` other than combining `True` and `False` constructors.
 
----
+</Language>
+<Language name="Python">
 
 ```python
 from typing import Literal
 MyBool = Literal[True] | Literal[False]
 ```
 
-{{</ language-switcher >}}
+</Language>
+</LanguageSwitcher>
 
 > **Note:** I'm using an experimental language switcher. It's implemented in
 > pure CSS using a feature called the [`:has` pseudo-class][has]. As of writing,
@@ -61,7 +67,8 @@ unknown value of type `Boolean`, you know it can only take one of two values.
 There's actually nothing special about boolean itself. I could just as easily
 define a new type, like this:
 
-{{< language-switcher >}}
+<LanguageSwitcher>
+<Language name="OCaml">
 
 ```ocaml
 type WeirdType =
@@ -69,14 +76,16 @@ type WeirdType =
 | Bar
 ```
 
----
+</Language>
+<Language name="Python">
 
 ```python
 from typing import Literal
 WeirdType = Literal['foo'] | Literal['bar']
 ```
 
-{{</ language-switcher >}}
+</Language>
+</LanguageSwitcher>
 
 Because this type can only have two values, it's _semantically_ equivalent to
 the `Boolean` type. I could use it anywhere I would typically use `Boolean`.
@@ -96,21 +105,24 @@ You can make any _finite_ type like this: just create an algebraic data type
 with unit constructors, and the result is a type with a finite cardinality. If I
 wanted to make a unit type for example:
 
-{{< language-switcher >}}
+<LanguageSwitcher>
+<Language name="OCaml">
 
 ```ocaml
 type unit =
 | Unit
 ```
 
----
+</Language>
+<Language name="Python">
 
 ```python
 from typing import Literal
 Unit = Literal[None]
 ```
 
-{{</ language-switcher >}}
+</Language>
+</LanguageSwitcher>
 
 There's only one way to ever construct something of this type, so the
 cardinality of this type would be 1.
@@ -125,7 +137,8 @@ called structural matching in some languages).
 Let's see an example. Suppose I have a type with three values, defined like
 this:
 
-{{< language-switcher >}}
+<LanguageSwitcher>
+<Language name="OCaml">
 
 ```ocaml
 type direction =
@@ -134,20 +147,23 @@ type direction =
 | Right
 ```
 
----
+</Language>
+<Language name="Python">
 
 ```python
 from typing import Literal
 Direction = Literal['left'] | Literal['middle'] | Literal['right']
 ```
 
-{{</ language-switcher >}}
+</Language>
+</LanguageSwitcher>
 
 If I was given a value with a type of direction, but I wanted to do different
 things depending on exactly which direction it was, I could use _pattern
 matching_ like this:
 
-{{< language-switcher >}}
+<LanguageSwitcher>
+<Language name="OCaml">
 
 ```ocaml
 let do_something_with (d : direction) =
@@ -157,7 +173,8 @@ let do_something_with (d : direction) =
   | Right -> do_this_if_right
 ```
 
----
+</Language>
+<Language name="Python">
 
 ```python
 def do_something_with(d : Direction) -> str:
@@ -174,7 +191,8 @@ and tell us which of the remaining cases there are.
 
 [pyright]: https://github.com/microsoft/pyright
 
-{{</ language-switcher >}}
+</Language>
+</LanguageSwitcher>
 
 This gives me a way to discriminate between the different variants of
 `direction`.
@@ -205,7 +223,8 @@ contain themselves as a type).
 
 You can see an example of this here:
 
-{{< language-switcher >}}
+<LanguageSwitcher>
+<Language name="OCaml">
 
 ```ocaml
 type nat =
@@ -213,7 +232,8 @@ type nat =
 | Zero
 ```
 
-{{</ language-switcher >}}
+</Language>
+</LanguageSwitcher>
 
 These are the natural numbers, which are defined inductively. Each number is
 just represented by a data type that wraps 0 that number of times. So 3 would be

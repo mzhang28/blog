@@ -1,62 +1,27 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content";
 import Layout from "@layouts/Layout.astro";
-import Container from "@components/Container.astro";
-import ArrowCard from "@components/ArrowCard.astro";
+import PostList from "@components/PostList.astro";
+import TagCloud from "@components/TagCloud.astro";
 import { BLOG } from "@consts";
+import { getPosts, isOld } from "@lib/posts";
 
-const data = (await getCollection("posts"))
-  .filter((post) => !post.data.draft)
-  .filter((post) => !post.data.tags?.includes("old"))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-
-type Acc = {
-  [year: string]: CollectionEntry<"posts">[];
-};
-
-const posts = data.reduce((acc: Acc, post) => {
-  const year = post.data.date.getFullYear().toString();
-  if (!acc[year]) {
-    acc[year] = [];
-  }
-  acc[year].push(post);
-  return acc;
-}, {});
-
-const years = Object.keys(posts).sort((a, b) => parseInt(b) - parseInt(a));
+const all = await getPosts();
+const posts = all.filter((post) => !isOld(post));
 ---
 
 <Layout title={BLOG.TITLE} description={BLOG.DESCRIPTION}>
-  <Container>
-    <aside data-pagefind-ignore>
-      <div class="space-y-10">
-        <div class="space-y-4">
-          {
-            years.map((year) => (
-              <section class="animate space-y-4">
-                <div class="font-semibold text-black dark:text-white">
-                  {year}
-                </div>
-                <div>
-                  <div class="not-prose gap-1 grid grid-cols-[auto_minmax(0,1fr)_auto]">
-                    {posts[year].map((post) => (
-                      <ArrowCard entry={post} />
-                    ))}
-                  </div>
-                </div>
-              </section>
-            ))
-          }
-        </div>
-      </div>
-        <div class="mt-16 text-center">
-          <a
-            href="/posts/old"
-            class="text-sm text-gray-400 underline decoration-gray-300 underline-offset-2 transition-colors duration-300 ease-in-out hover:text-gray-600 dark:text-gray-500 dark:decoration-gray-600 dark:hover:text-gray-400"
-          >
-            View older posts &rarr;
-          </a>
-        </div>
-    </aside>
-  </Container>
+  <div data-pagefind-ignore>
+    <div class="header-bar">
+      <h1>blog</h1>
+      <h2>{BLOG.DESCRIPTION}</h2>
+    </div>
+
+    <TagCloud posts={all} limit={12} />
+
+    <PostList posts={posts} byYear />
+
+    <p class="mt-12 text-center">
+      <a href="/posts/old">View older posts &rarr;</a>
+    </p>
+  </div>
 </Layout>

@@ -1,0 +1,31 @@
+---
+import type { NewsItem } from "@lib/news";
+import { formatDate } from "@lib/posts";
+
+interface Props {
+  items: NewsItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<table class="news-table">
+  <tbody>
+    {
+      items.map((item) => (
+        <tr>
+          <th scope="row">{formatDate(item.date, "short")}</th>
+          <td class="news-item">
+            {item.kind === "announcement" ? (
+              <item.Content />
+            ) : (
+              <>
+                {item.label}: <a href={item.href}>{item.title}</a>
+              </>
+            )}
+          </td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

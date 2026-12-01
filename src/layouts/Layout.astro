@@ -3,19 +3,16 @@ import Head from "@components/Head.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
 import Pagefind from "@components/PageFind.astro";
+import Icon from "@components/Icon.astro";
 import { SITE } from "@consts";
-
-// import "@fontsource-variable/vend-sans";
-// @ts-ignore
-import "@fontsource/manrope";
-import "katex/dist/katex.min.css";
 
 type Props = {
   title?: string;
   description: string;
+  image?: string;
 };
 
-const { title, description } = Astro.props;
+const { title, description, image } = Astro.props;
 ---
 
 <!doctype html>
@@ -24,22 +21,28 @@ const { title, description } = Astro.props;
     <Head
       title={title ? `${title} | ${SITE.TITLE}` : SITE.TITLE}
       description={description}
+      image={image}
     />
   </head>
   <body>
-    <noscript>
-      <style>
-        .animate {
-          opacity: 1;
-          translate: var(--tw-translate-x) calc(var(--spacing) * 0);
-        }
-      </style>
-    </noscript>
     <Header />
     <main>
-      <slot />
+      <div class="container">
+        <slot />
+      </div>
     </main>
     <Footer />
     <Pagefind />
+
+    <template id="copy-button-template">
+      <button class="copy-button" aria-label="Copy code">
+        <Icon name="clipboard" class="copy" />
+        <Icon name="check2" class="check" />
+      </button>
+    </template>
+
+    <script>
+      import "../scripts/site";
+    </script>
   </body>
 </html>

@@ -1,68 +1,98 @@
 ---
 import Layout from "@layouts/Layout.astro";
-import Container from "@components/Container.astro";
-import { SITE, HOME, SOCIALS } from "@consts";
-import ArrowCard from "@components/ArrowCard.astro";
-import Link from "@components/Link.astro";
+import Icon from "@components/Icon.astro";
+import Publications from "@components/Publications.astro";
+import News from "@components/News.astro";
+import { HOME, SITE, SOCIALS } from "@consts";
+import { formatDate, getPosts, isOld } from "@lib/posts";
+import { getNews } from "@lib/news";
 import { getCollection } from "astro:content";
-import type { CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
+import profile from "../assets/profile.png";
 
 import { Content as IndexContent } from "../content/index.mdx";
 
-const blog = (await getCollection("posts"))
-  .filter((post) => !post.data.draft)
-  .filter((post) => !post.data.tags?.includes("old"))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
+const news = (await getNews()).slice(0, 5);
+const hasSelected =
+  (await getCollection("publications", ({ data }) => data.selected)).length > 0;
 
-const projects: CollectionEntry<"projects">[] = (
-  await getCollection("projects")
-)
-  .filter((project) => !project.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, SITE.NUM_PROJECTS_ON_HOMEPAGE);
+const latest = (await getPosts())
+  .filter((post) => !isOld(post))
+  .slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
 ---
 
 <Layout description={HOME.DESCRIPTION}>
-  <Container>
-    <aside data-pagefind-ignore>
-      <div class="space-y-16">
-        <section>
-          <article class="space-y-4">
-            <IndexContent />
-          </article>
-        </section>
+  <div class="profile">
+    <Image
+      src={profile}
+      alt={SITE.TITLE}
+      widths={[240, 480]}
+      sizes="(min-width: 576px) 240px, 33vw"
+      loading="eager"
+    />
+  </div>
 
-        <section class="animate space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-y-2">
-            <h2 class="font-semibold text-black dark:text-white">
-              Latest posts
-            </h2>
-            <Link href="/posts"> See all posts </Link>
-          </div>
-          <div class="not-prose gap-1 grid grid-cols-[auto_minmax(0,1fr)_auto]">
-            {blog.map((post) => <ArrowCard entry={post} />)}
-          </div>
-        </section>
+  <header class="post-header">
+    <h1 class="post-title">
+      {SITE.TITLE}
+    </h1>
+  </header>
 
-        <!-- <section class="animate space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-y-2">
-            <h2 class="font-semibold text-black dark:text-white">
-              Recent projects
-            </h2>
-            <Link href="/projects"> See all projects </Link>
-          </div>
-          <ul class="not-prose flex flex-col gap-4">
-            {
-              projects.map((project) => (
-                <li>
-                  <ArrowCard entry={project} />
-                </li>
-              ))
-            }
-          </ul>
-        </section> -->
-      </div>
-    </aside>
-  </Container>
+  <article class="post-content">
+    <IndexContent />
+  </article>
+
+  <div class="clear-both"></div>
+
+  {
+    news.length > 0 && (
+      <section class="home-section" data-pagefind-ignore>
+        <h2>news</h2>
+        <News items={news} />
+      </section>
+    )
+  }
+
+  {
+    latest.length > 0 && (
+      <section class="home-section" data-pagefind-ignore>
+        <h2>
+          <a href="/posts">latest posts</a>
+        </h2>
+        <table class="news-table">
+          <tbody>
+            {latest.map((post) => (
+              <tr>
+                <th scope="row">{formatDate(post.data.date, "short")}</th>
+                <td>
+                  <a href={`/posts/${post.id}`}>{post.data.title}</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    )
+  }
+
+  {
+    hasSelected && (
+      <section class="home-section" data-pagefind-ignore>
+        <h2>
+          <a href="/cv">selected publications</a>
+        </h2>
+        <Publications selected />
+      </section>
+    )
+  }
+
+  <div class="contact-icons">
+    {
+      SOCIALS.map((social) => (
+        <a href={social.HREF} title={social.NAME} aria-label={social.NAME}>
+          <Icon name={social.ICON} size={28} />
+        </a>
+      ))
+    }
+  </div>
 </Layout>

@@ -1,6 +1,49 @@
 ---
-import data from "../data/publications.json";
-import PublicationCard from "./PublicationCard.astro";
+import { getCollection } from "astro:content";
+import { SITE } from "@consts";
+
+interface Props {
+  /** Only list publications marked `"selected": true`. */
+  selected?: boolean;
+}
+
+const { selected = false } = Astro.props;
+
+const year = (date: string) => new Date(date).getUTCFullYear();
+const publications = (
+  await getCollection("publications", ({ data }) => !selected || data.selected)
+).sort((a, b) => b.data.date.localeCompare(a.data.date));
 ---
 
-{data.map((entry) => <PublicationCard entry={entry} />)}
+<ol class="bibliography not-prose">
+  {
+    publications.map(({ data: pub }) => (
+      <li>
+        <div class="abbr">
+          <span class="badge">{pub.badges ?? year(pub.date)}</span>
+        </div>
+        <div>
+          <div class="title">{pub.title}</div>
+          <div class="author">
+            {pub.authors.map((author, i) => (
+              <>
+                {i > 0 && (i === pub.authors.length - 1 ? " and " : ", ")}
+                {author === SITE.TITLE ? <em>{author}</em> : author}
+              </>
+            ))}
+          </div>
+          <div class="periodical">{year(pub.date)}</div>
+          {pub.links && pub.links.length > 0 && (
+            <div class="links">
+              {pub.links.map((link) => (
+                <a href={link.url} rel="noopener" target="_blank">
+                  {link.text}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ol>

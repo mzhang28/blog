@@ -1,5 +1,6 @@
 [
     {
+        "id": "exact-couples-thesis",
         "date": "2025-08-29",
         "title": "Exact couples in cubical type theory",
         "authors": ["Michael Zhang"],

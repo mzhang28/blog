@@ -1,11 +1,10 @@
-import type { Metadata, Site, Socials } from "@types";
+import type { Metadata, NavLink, Site, Social } from "@types";
 
 export const SITE: Site = {
   TITLE: "Michael Zhang",
   DESCRIPTION: "Michael is a PhD student at Northeastern University.",
   EMAIL: "inbox@mzhang.io",
   NUM_POSTS_ON_HOMEPAGE: 5,
-  NUM_PROJECTS_ON_HOMEPAGE: 3,
 };
 
 export const HOME: Metadata = {
@@ -18,23 +17,15 @@ export const BLOG: Metadata = {
   DESCRIPTION: "A collection of articles on topics I am passionate about.",
 };
 
-export const PROJECTS: Metadata = {
-  TITLE: "Projects",
-  DESCRIPTION:
-    "A collection of my projects with links to repositories and live demos.",
-};
+export const NAV_LINKS: NavLink[] = [
+  { text: "about", href: "/about" },
+  { text: "blog", href: "/posts" },
+  { text: "cv", href: "/cv" },
+];
 
-export const SOCIALS: Socials = [
-  // {
-  //   NAME: "X (formerly Twitter)",
-  //   HREF: "https://twitter.com/boogerbuttcheek",
-  // },
-  {
-    NAME: "GitHub",
-    HREF: "https://github.com/mzhang28",
-  },
-  // {
-  //   NAME: "Website",
-  //   HREF: "https://trevortylerlee.com",
-  // },
+export const SOCIALS: Social[] = [
+  { NAME: "Email", HREF: `mailto:${SITE.EMAIL}`, ICON: "envelope" },
+  { NAME: "GitHub", HREF: "https://github.com/mzhang28", ICON: "github" },
+  { NAME: "LinkedIn", HREF: "https://www.linkedin.com/in/mzhang0/", ICON: "linkedin" },
+  { NAME: "RSS", HREF: "/rss.xml", ICON: "rss" },
 ];

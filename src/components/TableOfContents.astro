@@ -1,43 +1,70 @@
 ---
-import TableOfContentsHeading from "./TableOfContentsHeading.astro";
+import type { MarkdownHeading } from "astro";
 
-// https://kld.dev/building-table-of-contents/
-const { headings } = Astro.props;
-const toc = buildToc(headings);
-
-export interface Heading {
-  depth: number;
-  slug: string;
-  text: string;
+interface Props {
+  headings: MarkdownHeading[];
+  /** "sidebar" is the sticky column on wide screens; "inline" is a fold above the post. */
+  variant: "sidebar" | "inline";
 }
 
-function buildToc(headings: Heading[]) {
-  const toc: Heading[] = [];
-  const parentHeadings = new Map();
-  headings.forEach((h) => {
-    const heading = { ...h, subheadings: [] };
-    parentHeadings.set(heading.depth, heading);
-    if (heading.depth === 2) {
-      toc.push(heading);
-    } else {
-      parentHeadings.get(heading.depth - 1)?.subheadings.push(heading);
-    }
-  });
-  return toc;
+type Node = MarkdownHeading & { children: Node[] };
+
+const { headings, variant } = Astro.props;
+
+// Nest h3 under the preceding h2; deeper levels are left out to keep the list
+// short. The footnotes section has a visually hidden "Footnotes" h2, which is skipped.
+const toc: Node[] = [];
+const listed = headings.filter(
+  (h) => (h.depth === 2 || h.depth === 3) && h.slug !== "footnote-label",
+);
+for (const heading of listed) {
+  const node = { ...heading, children: [] };
+  const parent = toc.at(-1);
+  if (heading.depth === 3 && parent) parent.children.push(node);
+  else toc.push(node);
 }
 ---
 
-<details
-  open
-  class="animate group rounded-lg border border-black/15 dark:border-white/20"
->
-  <summary
-    class="cursor-pointer rounded-t-lg px-3 py-1.5 font-medium transition-colors group-open:bg-black/5 hover:bg-black/5 dark:group-open:bg-white/5 hover:dark:bg-white/5"
-    >Table of Contents</summary
-  >
-  <nav>
-    <ul class="py-3">
-      {toc.map((heading) => <TableOfContentsHeading heading={heading} />)}
-    </ul>
-  </nav>
-</details>
+{
+  variant === "sidebar" ? (
+    <nav class="toc-sidebar" aria-label="Table of contents">
+      <div class="toc-title">Table of Contents</div>
+      <ul>
+        {toc.map((h) => (
+          <li>
+            <a href={`#${h.slug}`}>{h.text}</a>
+            {h.children.length > 0 && (
+              <ul>
+                {h.children.map((c) => (
+                  <li>
+                    <a href={`#${c.slug}`}>{c.text}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  ) : (
+    <details class="toc-inline">
+      <summary>Table of Contents</summary>
+      <ul>
+        {toc.map((h) => (
+          <li>
+            <a href={`#${h.slug}`}>{h.text}</a>
+            {h.children.length > 0 && (
+              <ul>
+                {h.children.map((c) => (
+                  <li>
+                    <a href={`#${c.slug}`}>{c.text}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}

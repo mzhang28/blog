@@ -61,9 +61,9 @@ those constraints.
 Once we have the curve and a keypair, there's all sorts of different
 cryptographic schemes that we can now build on top of these foundations:
 
-- [Encryption]({{< ref "#encryption" >}})
-- [Signatures]({{< ref "#signatures" >}})
-- [Key exchange]({{< ref "#key-exchange" >}})
+- [Encryption](#encryption)
+- [Signatures](#signatures)
+- [Key exchange](#key-exchange)
 
 ## Implementation
 

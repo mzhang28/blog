@@ -22,7 +22,7 @@ I'll be using Python for this since it's just for fun, the code will be pretty c
 **&#x1f4a1; This is a literate document.** I wrote a [small utility][3] to extract the code blocks out of markdown files, and it should produce working example for this file. If you have the utility, then running the following should get you a copy of all the Python code extracted from this blog post:
 
 ```bash
-curl -o https.md -s {{< docUrl >}}
+curl -o https.md -s https://raw.githubusercontent.com/mzhang28/blog/master/src/content/posts/2021-07-05-https-request-from-scratch.md
 markout -l py https.md > https.py
 ```
 

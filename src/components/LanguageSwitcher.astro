@@ -1,0 +1,127 @@
+---
+/*
+  Shows the same example in several languages, one at a time, with tabs.
+
+    <LanguageSwitcher>
+    <Language name="OCaml">…</Language>
+    <Language name="Python">…</Language>
+    </LanguageSwitcher>
+
+  Choosing a language switches every switcher on the page and is remembered
+  across pages. A switcher without the chosen language shows its first one.
+  Without JavaScript, every version is shown, each under its language name.
+*/
+---
+
+<div class="language-switcher">
+  <slot />
+</div>
+
+<script>
+  const STORAGE_KEY = "code-language";
+
+  function preferred() {
+    try {
+      return localStorage.getItem(STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  function apply(language: string | null) {
+    for (const switcher of document.querySelectorAll<HTMLElement>(".language-switcher")) {
+      const panels = [...switcher.querySelectorAll<HTMLElement>(":scope > .language-panel")];
+      const active =
+        panels.find((panel) => panel.dataset.language === language) ?? panels[0];
+      for (const panel of panels) panel.hidden = panel !== active;
+      for (const tab of switcher.querySelectorAll<HTMLButtonElement>(".language-tab")) {
+        tab.setAttribute("aria-selected", String(tab.dataset.language === active?.dataset.language));
+      }
+    }
+  }
+
+  function setup() {
+    for (const switcher of document.querySelectorAll<HTMLElement>(".language-switcher")) {
+      if (switcher.querySelector(":scope > .language-tabs")) continue;
+      const panels = [...switcher.querySelectorAll<HTMLElement>(":scope > .language-panel")];
+      const tabs = document.createElement("div");
+      tabs.className = "language-tabs";
+      tabs.setAttribute("role", "tablist");
+      for (const panel of panels) {
+        const tab = document.createElement("button");
+        tab.className = "language-tab";
+        tab.type = "button";
+        tab.setAttribute("role", "tab");
+        tab.dataset.language = panel.dataset.language;
+        tab.textContent = panel.dataset.language ?? "";
+        tab.addEventListener("click", () => {
+          try {
+            localStorage.setItem(STORAGE_KEY, tab.dataset.language ?? "");
+          } catch {}
+          apply(tab.dataset.language ?? null);
+        });
+        tabs.append(tab);
+      }
+      switcher.prepend(tabs);
+      switcher.classList.add("enhanced");
+    }
+    apply(preferred());
+  }
+
+  document.addEventListener("astro:page-load", setup);
+</script>
+
+<style is:global>
+  .language-switcher {
+    margin-block: 1.25rem;
+  }
+
+  .language-tabs {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--global-divider-color);
+  }
+
+  .language-tab {
+    margin-bottom: -1px;
+    padding: 0.3rem 0.9rem;
+    border: 1px solid transparent;
+    border-radius: 6px 6px 0 0;
+    color: var(--global-text-color-light);
+    font-size: 0.875rem;
+    font-weight: 400;
+    cursor: pointer;
+  }
+
+  .language-tab:hover {
+    color: var(--global-text-color);
+  }
+
+  .language-tab[aria-selected="true"] {
+    border-color: var(--global-divider-color);
+    border-bottom-color: var(--global-bg-color);
+    background: var(--global-bg-color);
+    color: var(--global-theme-color);
+    font-weight: 500;
+  }
+
+  .language-panel > :first-child {
+    margin-top: 0.75rem;
+  }
+
+  .language-label {
+    color: var(--global-text-color-light);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .language-switcher.enhanced .language-label {
+    display: none;
+  }
+
+  .language-switcher.enhanced .language-label + * {
+    margin-top: 0.75rem;
+  }
+</style>
