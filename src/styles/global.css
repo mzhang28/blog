@@ -76,6 +76,7 @@ html.transition *::after {
 @layer base {
   html {
     scroll-padding-top: calc(var(--navbar-height) + 1rem);
+    scrollbar-gutter: stable;
   }
 
   body {
