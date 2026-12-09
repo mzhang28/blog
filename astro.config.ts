@@ -7,6 +7,7 @@ import { satteri } from "@astrojs/markdown-satteri";
 
 import { katexPlugin } from "./src/lib/markdown/katex";
 import { emojiPlugin } from "./src/lib/markdown/emoji";
+import { typstPlugin } from "./src/lib/markdown/typst";
 import { admonitionsPlugin } from "./src/lib/markdown/admonitions";
 
 // https:/astro.build/config
@@ -46,7 +47,7 @@ export default defineConfig({
     },
     processor: satteri({
       features: { math: true },
-      mdastPlugins: [katexPlugin, emojiPlugin],
+      mdastPlugins: [katexPlugin, emojiPlugin, typstPlugin],
       hastPlugins: [admonitionsPlugin],
     }),
   },

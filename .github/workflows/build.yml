@@ -14,6 +14,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest # Uses the latest Ubuntu runner
+    env:
+      TYPST_REV: 93d0496db4870b49bbaecf1abf5b07e612f07517 # mzhang28/typst, branch svg-native-text
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -40,6 +42,19 @@ jobs:
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
+
+      - name: Cache Typst
+        id: typst-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.typst
+          key: typst-${{ runner.os }}-${{ env.TYPST_REV }}
+
+      - name: Install Typst
+        if: steps.typst-cache.outputs.cache-hit != 'true'
+        run: cargo install --locked --git https://github.com/mzhang28/typst --rev "$TYPST_REV" --root ~/.typst typst-cli
+
+      - run: echo "TYPST_BIN=$HOME/.typst/bin/typst" >> "$GITHUB_ENV"
 
       # Astro's build cache (optimized images and the content data store).
       # Entries are keyed by content inside Astro, so each run restores the

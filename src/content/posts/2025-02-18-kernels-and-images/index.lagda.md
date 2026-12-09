@@ -65,7 +65,7 @@ module _ {ℓ : Level}
 We can think of this as a kind of cone:
 
 ```typst
-#import "@preview/cetz:0.3.2"
+#import "@preview/cetz:0.5.3"
 #set page(width: auto, height: auto, margin: .2in)
 
 #cetz.canvas({
@@ -117,7 +117,7 @@ We can think of this as a kind of cone:
 Combining many exact maps gives us an _exact sequence_, which we can write in a more abbreviated way:
 
 ```typst
-#import "@preview/fletcher:0.5.4" as fletcher: diagram, node, edge
+#import "@preview/fletcher:0.5.8" as fletcher: diagram, node, edge
 #set page(width: auto, height: auto, margin: .2in)
 
 #diagram(cell-size: 10mm, $

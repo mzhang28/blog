@@ -30,6 +30,8 @@ const posts = defineCollection({
       description: z.string().optional(),
       date: z.coerce.date(),
       draft: z.boolean().optional(),
+      /** Render all math and ```typst blocks with Typst, as one document. */
+      typst: z.boolean().optional(),
       tags: z.array(z.string()).optional(),
       /** Banner shown above the post, relative to the post file. */
       heroImage: image().optional(),

@@ -1,5 +1,7 @@
 import { defineMdastPlugin } from "satteri";
+import type { MdastPluginEntry } from "satteri";
 import katex from "katex";
+import { isTypstPost } from "./typst";
 
 const render = (source: string, displayMode: boolean) => ({
   rawHtml: katex.renderToString(source, { displayMode, throwOnError: false }),
@@ -15,7 +17,7 @@ const render = (source: string, displayMode: boolean) => ({
  * Returns `{ rawHtml }` rather than an mdast `html` node because MDX output
  * cannot contain raw HTML nodes; `rawHtml` is parsed into elements instead.
  */
-export const katexPlugin = defineMdastPlugin({
+const katexMdastPlugin = defineMdastPlugin({
   name: "katex",
   math: (node) => render(node.value, true),
   inlineMath: (node, ctx) => {
@@ -31,3 +33,6 @@ export const katexPlugin = defineMdastPlugin({
     return render(node.value, alone);
   },
 });
+
+export const katexPlugin: MdastPluginEntry = (ctx) =>
+  isTypstPost(ctx.data) ? null : katexMdastPlugin;

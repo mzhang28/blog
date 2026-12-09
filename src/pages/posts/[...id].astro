@@ -101,7 +101,7 @@ const pagefindIgnore = post.data.draft ? { "data-pagefind-ignore": true } : {};
         </div>
       </nav>
 
-      <Giscus />
+      {import.meta.env.PROD && <Giscus />}
     </div>
 
     {hasToc && <TableOfContents headings={headings} variant="sidebar" />}
