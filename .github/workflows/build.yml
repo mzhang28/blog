@@ -15,7 +15,7 @@ jobs:
   build:
     runs-on: ubuntu-latest # Uses the latest Ubuntu runner
     env:
-      TYPST_REV: 93d0496db4870b49bbaecf1abf5b07e612f07517 # mzhang28/typst, branch svg-native-text
+      TYPST_REV: 01b1f555eecd80a32ea8b0b11e20b3355a0e849b # mzhang28/typst, branch svg-native-text-v0.15.1
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
