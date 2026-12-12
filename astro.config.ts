@@ -14,7 +14,8 @@ import { admonitionsPlugin } from "./src/lib/markdown/admonitions";
 export default defineConfig({
   site: "https://mzhang.io",
   integrations: [
-    sitemap(),
+    // /posts/drafts is unlisted, so keep it out of the sitemap too.
+    sitemap({ filter: (page) => !page.endsWith("/posts/drafts/") }),
     mdx(),
     pagefind({
       indexConfig: {

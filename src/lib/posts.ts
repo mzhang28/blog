@@ -12,6 +12,13 @@ export async function getPosts(): Promise<Post[]> {
   );
 }
 
+/** Draft posts, newest first. Listed only on the unlinked /posts/drafts. */
+export async function getDrafts(): Promise<Post[]> {
+  return (await getCollection("posts", ({ data }) => data.draft === true)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+  );
+}
+
 export const isOld = (post: Post) => post.data.tags?.includes(OLD_TAG) ?? false;
 
 /** Tags to display for a post; the bookkeeping `old` tag is hidden. */

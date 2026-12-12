@@ -18,6 +18,10 @@ const FONT_URL = "/typst-fonts";
 // Math is rendered in this color, which is then replaced with `currentColor`.
 const MATH_COLOR = "#010203";
 
+// One Typst em is drawn this many body ems. New Computer Modern looks small
+// next to the body font at the same size; KaTeX uses 1.21 for the same reason.
+const SCALE = 1.08;
+
 function typstVersion(): string {
   let version: string;
   try {
@@ -81,10 +85,20 @@ function extractFonts(svg: string): string {
 }
 
 function sizeInEm(svg: string, textSize: number, style = ""): string {
-  const em = (pt: string) => `${(Number(pt) / textSize).toFixed(4)}em`;
+  const em = (pt: string) => `${((Number(pt) / textSize) * SCALE).toFixed(4)}em`;
   return svg.replace(
     /^<svg([^>]*?) width="([\d.]+)pt" height="([\d.]+)pt"/,
     (_, attrs, w, h) => `<svg${attrs} style="width:${em(w)};height:${em(h)};overflow:visible;${style}"`,
+  );
+}
+
+// Wide figures may spill out of the text column (see .typst-diagram in
+// global.css), but shrink to the viewport, keeping their aspect ratio.
+function fitWidth(svg: string): string {
+  return svg.replace(
+    /^<svg([^>]*?) viewBox="0 0 ([\d.]+) ([\d.]+)"([^>]*?) style="([^"]*)"/,
+    (_, a, w, h, b, style) =>
+      `<svg${a} viewBox="0 0 ${w} ${h}"${b} style="${style}max-width:calc(100vw - 2rem);height:auto;aspect-ratio:${w}/${h}"`,
   );
 }
 
@@ -123,7 +137,8 @@ const PRELUDE = `
     __item(n, depth: (full.height - above-baseline.height).pt())
   }
 ]
-#set page(width: auto, height: auto, margin: 4pt)
+#set page(width: auto, height: auto, margin: 4pt, fill: none)
+#set text(fill: rgb("${MATH_COLOR}"))
 `;
 
 // Closes the document, so markers after the last visible item get a page.
@@ -140,10 +155,15 @@ function buildDocument(items: Item[]): string {
   return `${PRELUDE}${body}#box(width: 1pt, height: 1pt)\n#__item(${END})\n`;
 }
 
+// Default-colored text is drawn in MATH_COLOR; strokes without a paint (e.g.
+// curryst's inference bars) default to black instead. Both follow the theme.
+const theme = (svg: string) =>
+  svg.replaceAll(MATH_COLOR, "currentColor").replaceAll('stroke="#000000"', 'stroke="currentColor"');
+
 function renderMath(item: Item, svg: string, marker: Marker): string {
-  const themed = svg.replaceAll(MATH_COLOR, "currentColor");
+  const themed = theme(svg);
   if (item.kind === "inline") {
-    const align = `display:inline-block;vertical-align:${(-(marker.depth ?? 0) / marker.size).toFixed(4)}em`;
+    const align = `display:inline-block;vertical-align:${((-(marker.depth ?? 0) / marker.size) * SCALE).toFixed(4)}em`;
     return `<span class="typst-math">${extractFonts(sizeInEm(themed, marker.size, align))}</span>`;
   }
   return `<div class="typst-math-display" style="display:flex;justify-content:center;margin:1em 0">${extractFonts(sizeInEm(themed, marker.size))}</div>`;
@@ -165,7 +185,7 @@ async function renderDocument(items: Item[]): Promise<(string | null)[]> {
       if (marker.n === END) continue;
       const svg = readFileSync(join(dir, `page-${page}.svg`), "utf8");
       const item = items[marker.n];
-      html[marker.n] = item.kind === "code" ? figure(svg) : renderMath(item, svg, marker);
+      html[marker.n] = item.kind === "code" ? figure(fitWidth(sizeInEm(theme(svg), marker.size))) : renderMath(item, svg, marker);
     }
     return html;
   } finally {

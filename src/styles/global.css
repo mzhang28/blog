@@ -852,6 +852,37 @@ main {
   text-align: center;
 }
 
+/* Tailwind makes svg `display: block`, so `text-align` above can't center it. */
+.post-content figure > svg {
+  margin-inline: auto;
+}
+
+/* Centered even when wider than the column: it spills out on both sides. */
+.post-content figure.typst-diagram {
+  display: flex;
+  justify-content: center;
+}
+
+.post-content figure.typst-diagram > svg {
+  flex-shrink: 0;
+}
+
+/* Inference rules side by side, wrapping onto more lines as needed. Wrap a
+   post's ```typst blocks in <div class="rule-set"> to use it. Bottoms line up
+   so the conclusions share a baseline. */
+.post-content .rule-set {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 1em 2.5em;
+  margin-block: 1.5rem;
+}
+
+.post-content .rule-set > figure {
+  margin: 0;
+}
+
 .post-content figcaption {
   margin-top: 0.5rem;
   color: var(--global-text-color-light);

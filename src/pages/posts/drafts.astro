@@ -1,0 +1,25 @@
+---
+// Unlinked on purpose: reachable only by typing the URL.
+import Layout from "@layouts/Layout.astro";
+import PostList from "@components/PostList.astro";
+import { getDrafts } from "@lib/posts";
+
+const posts = await getDrafts();
+---
+
+<Layout title="Drafts" description="Unpublished draft posts.">
+  <div data-pagefind-ignore>
+    <div class="header-bar">
+      <h1>drafts</h1>
+      <h2>Unfinished posts.</h2>
+    </div>
+
+    {
+      posts.length > 0 ? (
+        <PostList posts={posts} />
+      ) : (
+        <p class="text-muted text-center">No drafts.</p>
+      )
+    }
+  </div>
+</Layout>
