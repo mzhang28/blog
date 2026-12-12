@@ -12,6 +12,8 @@ const TYPST_BIN =
   process.env.TYPST_BIN ??
   loadEnv(process.env.NODE_ENV ?? "production", process.cwd(), "TYPST_").TYPST_BIN ??
   "typst";
+// Extra fonts Typst can use, on top of its bundled ones (e.g. Pennstander Math Light).
+const FONT_SOURCES = join(process.cwd(), "fonts");
 const FONT_DIR = join(process.cwd(), "public", "typst-fonts");
 const FONT_URL = "/typst-fonts";
 
@@ -54,7 +56,7 @@ function typst(args: string[], options: { cwd?: string; stdin?: string } = {}): 
     const child = execFile(
       TYPST_BIN,
       args,
-      { cwd: options.cwd, maxBuffer: 64 * 1024 * 1024 },
+      { cwd: options.cwd, env: { ...process.env, TYPST_FONT_PATHS: FONT_SOURCES }, maxBuffer: 64 * 1024 * 1024 },
       (error, stdout, stderr) => (error ? reject(new Error(stderr || error.message)) : resolve(stdout)),
     );
     child.stdin?.end(options.stdin ?? "");
